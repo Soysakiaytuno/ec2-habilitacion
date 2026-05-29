@@ -5,6 +5,7 @@ router = APIRouter()
 
 @router.get('/healthz')
 async def healthz() -> dict:
+    status = False
     postgres_ok = False
     try:
         pool = postgres.get_pool()
@@ -31,7 +32,8 @@ async def healthz() -> dict:
                 "redis": "healthy" if redis_ok else "unhealthy"
             }
         )
-
+    if postgres_ok and redis_ok:
+        status: True
     return {
         "status": status,
         "postgres": "healthy",

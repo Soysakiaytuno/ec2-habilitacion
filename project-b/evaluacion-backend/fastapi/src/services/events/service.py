@@ -81,7 +81,7 @@ class EventService:
                     venue=Venue(name=row["venue_name"], city=row["venue_city"]),
                     current_price=row["current_price"],
                     current_tier_id=str(row["current_tier_id"]),
-                    available=0,
+                    available = self.get_capacity_avalible(self, id, request_time),
                     total_capacity=int(row["total_capacity"]),
                 )
             )
@@ -126,7 +126,7 @@ class EventService:
             description=row["description"],
             current_price=current_price,
             current_tier_id=str(current_tier_id),
-            available=0,
+            available = self.get_capacity_avalible(self, event_id, request_time),
             total_capacity=int(row["total_capacity"]),
             tiers=tiers,
         )
@@ -169,6 +169,10 @@ class EventService:
             await self.cache.set(key, json.dumps(value, default=str), ex=CACHE_TTL_SECONDS)
         except Exception:
             return None
+    async def get_capacity_avalible(self, event_id: str, request_time: Optional[datetime] = None) -> int:
+        event = await self.get_event(self ,event_id, request_time)
+        tickets = await self.repository.get_tickets_total(self ,event_id, request_time)
+        return event.total_capacity - int(tickets)
 
 
 @lru_cache()

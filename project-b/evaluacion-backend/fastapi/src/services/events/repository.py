@@ -49,3 +49,7 @@ class PostgresEventRepository(EventRepositoryInterface):
         async with self.pool.acquire() as conn:
             records = await postgres.fetch_event_tiers(conn, event_id, request_time=request_time)
             return [dict(r) for r in records]
+    async def get_tickets_total(self, event_id: str, request_time: datetime) -> int:
+        async with self.pool.acquire() as conn:
+            result = await postgres.fetch_tickets_count(conn, event_id, request_time)
+            return result

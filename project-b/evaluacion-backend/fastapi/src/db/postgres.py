@@ -58,6 +58,14 @@ async def fetch_events_count(conn: asyncpg.Connection, query: str | None = None)
     sql = "SELECT COUNT(*) FROM content.event"
     return await conn.fetchval(sql)
 
+async def fetch_tickets_count(conn: asyncpg.Connection, event_id: str, request_time: datetime) -> int:
+    sql = """
+            SELECT COUNT(*)
+            FROM content.tickettype t
+            JOIN content.event e ON t.event_id = e.id
+            WHERE t.event_id ILIKE $1
+        """
+    return await conn.fetch(sql, event_id, request_time)
 
 async def fetch_events_page(
     conn: asyncpg.Connection,
